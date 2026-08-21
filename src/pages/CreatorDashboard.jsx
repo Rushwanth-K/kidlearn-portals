@@ -91,10 +91,9 @@ function CreatorDashboard() {
     try {
       setStatus('uploading');
       setUploadProgress(0);
-      const { url, duration } = await uploadVideoToCloudinary(videoFile, (percent) => {
-        setUploadProgress(percent);
-      });
-
+      const { url, duration, publicId } = await uploadVideoToCloudinary(videoFile, (percent) => {
+  setUploadProgress(percent);
+});
       setStatus('saving');
       const token = localStorage.getItem('creatorToken');
       await axios.post(`${BASE_URL}/videos/creator-upload`, {
@@ -105,7 +104,8 @@ function CreatorDashboard() {
         age_max: ageMax,
         duration,
         is_short: isShort ? 1 : 0,
-        creator_id: creator.id
+        creator_id: creator.id,
+        public_id: publicId  
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });

@@ -93,10 +93,9 @@ function TeacherDashboard() {
     try {
       setStatus('uploading');
       setUploadProgress(0);
-      const { url, duration } = await uploadVideoToCloudinary(videoFile, (percent) => {
-        setUploadProgress(percent);
-      });
-
+      const { url, duration, publicId } = await uploadVideoToCloudinary(videoFile, (percent) => {
+  setUploadProgress(percent);
+});
       setStatus('saving');
       const token = localStorage.getItem('teacherToken');
       await axios.post(`${BASE_URL}/videos/teacher-upload`, {
@@ -106,7 +105,8 @@ function TeacherDashboard() {
         school_id: teacher.schoolId,
         standard_id: standardId,
         duration,
-        teacher_id: teacher.id
+        teacher_id: teacher.id,
+        public_id: publicId
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
