@@ -1,0 +1,29 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Landing from './pages/Landing';
+import CreatorLogin from './pages/CreatorLogin';
+import CreatorRegister from './pages/CreatorRegister';
+import CreatorDashboard from './pages/CreatorDashboard';
+import SchoolRegister from './pages/SchoolRegister';
+import TeacherRegister from './pages/TeacherRegister';
+import TeacherLogin from './pages/TeacherLogin';
+import TeacherDashboard from './pages/TeacherDashboard';
+import './styles.css';
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/creator/login" element={<CreatorLogin />} />
+        <Route path="/creator/register" element={<CreatorRegister />} />
+        <Route path="/creator/dashboard" element={<CreatorDashboard />} />
+        <Route path="/school/register" element={<SchoolRegister />} />
+        <Route path="/school/register-teacher" element={<TeacherRegister />} />
+        <Route path="/school/login" element={<TeacherLogin />} />
+        <Route path="/school/dashboard" element={<TeacherDashboard />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
