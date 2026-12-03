@@ -386,7 +386,14 @@ body {
   border-radius: 10px;
   font-size: 1rem;
   background: #fff;
+  color: #26215c;
+  color-scheme: light;
   margin-bottom: 16px;
+}
+
+.upload-card select option {
+  background: #fff;
+  color: #26215c;
 }
 
 .upload-card select:disabled {
