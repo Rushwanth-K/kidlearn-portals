@@ -229,7 +229,7 @@ function AdminDashboard() {
 
   return (
     <div className="dashboard-page">
-      <div className="dashboard-header">
+      <div className="dashboard-header admin-header">
         <div>
           <h1>Admin: {admin.name}</h1>
           <p>School ID: {admin.schoolId}</p>

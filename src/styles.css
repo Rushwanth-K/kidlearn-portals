@@ -571,3 +571,19 @@ body {
 .status-pill.active { background: #e1f5ee; color: #0f7a5a; }
 .status-pill.disabled { background: #fbe9e9; color: #a02727; }
 .status-pill.admin { background: #e6f1fb; color: #185fa5; }
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.admin-header h1,
+.admin-header p {
+  margin: 0 0 4px;
+  padding: 0;
+  text-align: left;
+}
