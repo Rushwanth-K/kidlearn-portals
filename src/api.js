@@ -5,7 +5,7 @@ import axios from 'axios';
 
 const BASE_URL = 'https://kidlearn-backend-syxy.onrender.com/api';
 
-// Sends the logged-in teacher's token (used by the admin and class routes)
+// Sends the logged-in teacher's token (used by the admin, class and upload routes)
 const teacherAuth = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem('teacherToken')}` }
 });
@@ -39,12 +39,12 @@ export const getCreatorUploads = (creatorId) =>
 export const deleteCreatorVideo = (creatorId, videoId) =>
   axios.delete(`${BASE_URL}/videos/my-uploads/${creatorId}/${videoId}`);
 
-// My Uploads — Teacher
+// My Uploads — Teacher (needs the login token)
 export const getTeacherUploads = (teacherId) =>
-  axios.get(`${BASE_URL}/videos/teacher-uploads/${teacherId}`);
+  axios.get(`${BASE_URL}/videos/teacher-uploads/${teacherId}`, teacherAuth());
 
 export const deleteTeacherVideo = (teacherId, videoId) =>
-  axios.delete(`${BASE_URL}/videos/teacher-uploads/${teacherId}/${videoId}`);
+  axios.delete(`${BASE_URL}/videos/teacher-uploads/${teacherId}/${videoId}`, teacherAuth());
 
 // Admin — classes
 export const getAdminClasses = () =>

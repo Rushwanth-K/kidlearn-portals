@@ -1,9 +1,9 @@
-// TeacherDashboard.jsx — lesson upload form (Level -> Subject -> Pre-learn/Post-learn) + list of the teacher's own uploads
+// TeacherDashboard.jsx — lesson upload form (Class -> Level -> Subject -> Pre-learn/Post-learn) + list of the teacher's own uploads
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { uploadVideoToCloudinary } from '../cloudinary';
-import { getTeacherUploads, deleteTeacherVideo } from '../api';
+import { getTeacherUploads, deleteTeacherVideo, getSchoolClasses } from '../api';
 import axios from 'axios';
 
 const BASE_URL = 'https://kidlearn-backend-syxy.onrender.com/api';
@@ -62,6 +62,9 @@ function TeacherDashboard() {
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
+  const [classes, setClasses] = useState([]);
+  const [loadingClasses, setLoadingClasses] = useState(true);
+
   const [myVideos, setMyVideos] = useState([]);
   const [loadingVideos, setLoadingVideos] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
@@ -80,9 +83,36 @@ function TeacherDashboard() {
 
   useEffect(() => {
     if (teacher) {
+      loadClasses();
       loadMyVideos();
     }
   }, [teacher]);
+
+  // An expired or disabled login sends the teacher back to the login page.
+  // Returns true when it handled the error.
+  const handleAuthFailure = (err) => {
+    const code = err.response?.status;
+    if (code === 401 || code === 403) {
+      localStorage.removeItem('teacherToken');
+      localStorage.removeItem('teacherInfo');
+      navigate('/school/login');
+      return true;
+    }
+    return false;
+  };
+
+  const loadClasses = async () => {
+    setLoadingClasses(true);
+    try {
+      const response = await getSchoolClasses();
+      setClasses(response.data);
+    } catch (err) {
+      if (handleAuthFailure(err)) return;
+      console.error('Failed to load classes', err);
+    } finally {
+      setLoadingClasses(false);
+    }
+  };
 
   const loadMyVideos = async () => {
     setLoadingVideos(true);
@@ -90,6 +120,7 @@ function TeacherDashboard() {
       const response = await getTeacherUploads(teacher.id);
       setMyVideos(response.data);
     } catch (err) {
+      if (handleAuthFailure(err)) return;
       console.error('Failed to load uploads', err);
     } finally {
       setLoadingVideos(false);
@@ -117,8 +148,6 @@ function TeacherDashboard() {
     navigate('/');
   };
 
-  const isValidStandardId = (value) => /^[A-Za-z0-9_]+$/.test(value);
-
   // Changing the level clears the subject, so a subject from another level can't carry over
   const handleLevelChange = (e) => {
     setLevel(e.target.value);
@@ -139,6 +168,11 @@ function TeacherDashboard() {
     // Validate everything BEFORE uploading, so a rejected save never leaves an orphan video in Cloudinary
     if (!videoFile) {
       setError('Please select a video file');
+      return;
+    }
+
+    if (!standardId) {
+      setError('Please choose a class');
       return;
     }
 
@@ -170,11 +204,6 @@ function TeacherDashboard() {
       return;
     }
 
-    if (!isValidStandardId(standardId)) {
-      setError('Class ID can only contain letters, numbers, and underscores (e.g. SS1998_LKG_B)');
-      return;
-    }
-
     try {
       setStatus('uploading');
       setUploadProgress(0);
@@ -184,15 +213,14 @@ function TeacherDashboard() {
 
       setStatus('saving');
       const token = localStorage.getItem('teacherToken');
+      // The server takes the school and the teacher from the login token
       await axios.post(`${BASE_URL}/videos/teacher-upload`, {
         title,
         url,
         category: finalSubject,
         lesson_stage: lessonStage,
-        school_id: teacher.schoolId,
         standard_id: standardId,
         duration,
-        teacher_id: teacher.id,
         public_id: publicId
       }, {
         headers: { Authorization: `Bearer ${token}` }
@@ -200,7 +228,7 @@ function TeacherDashboard() {
 
       setStatus('done');
 
-      // Clear only the title and file. Level, subject, stage and Class ID stay,
+      // Clear only the title and file. Class, level, subject and stage stay,
       // because teachers usually upload several videos in a row.
       setTitle('');
       setVideoFile(null);
@@ -211,6 +239,7 @@ function TeacherDashboard() {
 
     } catch (err) {
       setStatus('');
+      if (handleAuthFailure(err)) return;
       setError(err.response?.data?.error || 'Upload failed. Please try again.');
     }
   };
@@ -224,103 +253,129 @@ function TeacherDashboard() {
           <h1>Welcome, {teacher.name}</h1>
           <p>{teacher.schoolId}</p>
         </div>
-        <button className="logout-btn" onClick={handleLogout}>Log Out</button>
+        <div className="admin-header-actions">
+          {teacher.role === 'admin' && (
+            <button className="admin-btn secondary" onClick={() => navigate('/school/admin')}>
+              Admin dashboard
+            </button>
+          )}
+          <button className="logout-btn" onClick={handleLogout}>Log Out</button>
+        </div>
       </div>
 
       <div className="upload-card">
         {error && <div className="auth-error">{error}</div>}
         {status === 'done' && <div className="auth-success">Video uploaded successfully!</div>}
 
-        <form onSubmit={handleSubmit}>
-          <label>Video Title</label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-
-          <label>Level</label>
-          <select value={level} onChange={handleLevelChange} required>
-            <option value="">Select level</option>
-            {LEVELS.map((l) => (
-              <option key={l.id} value={l.id}>{l.label}</option>
-            ))}
-          </select>
-
-          <label>Subject</label>
-          <select
-            value={subject}
-            onChange={handleSubjectChange}
-            disabled={!level}
-            required
-          >
-            <option value="">{level ? 'Select subject' : 'Choose a level first'}</option>
-            {currentLevel && currentLevel.subjects.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-
-          {subject === 'Other' && (
-            <>
-              <label>Type the subject</label>
-              <input
-                type="text"
-                value={otherSubject}
-                onChange={(e) => setOtherSubject(e.target.value)}
-                placeholder="e.g. Moral Science"
-                maxLength={50}
-                required
-              />
-            </>
-          )}
-
-          <label>Lesson type</label>
-          <div className="stage-options">
-            {STAGES.map((s) => (
-              <button
-                type="button"
-                key={s.value}
-                className={`stage-option ${lessonStage === s.value ? 'selected' : ''}`}
-                onClick={() => setLessonStage(s.value)}
-                aria-pressed={lessonStage === s.value}
-              >
-                <strong>{s.label}</strong>
-                <span>{s.hint}</span>
+        {!loadingClasses && classes.length === 0 ? (
+          <div>
+            <p className="status-text">
+              Your school has no classes yet. The school admin must add classes before lessons can be uploaded.
+            </p>
+            {teacher.role === 'admin' && (
+              <button type="button" className="admin-btn" onClick={() => navigate('/school/admin')}>
+                Add classes
               </button>
-            ))}
+            )}
           </div>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <label>Video Title</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
 
-          <label>Class ID</label>
-          <input
-            type="text"
-            value={standardId}
-            onChange={(e) => setStandardId(e.target.value)}
-            placeholder="e.g. SS1998_LKG_B"
-            required
-          />
+            <label>Class</label>
+            <select
+              value={standardId}
+              onChange={(e) => setStandardId(e.target.value)}
+              disabled={loadingClasses}
+              required
+            >
+              <option value="">{loadingClasses ? 'Loading classes...' : 'Select class'}</option>
+              {classes.map((c) => (
+                <option key={c.id} value={c.standard_id}>
+                  {c.class_name} ({c.standard_id})
+                </option>
+              ))}
+            </select>
 
-          <label>Video File</label>
-          <input
-            key={fileInputKey}
-            type="file"
-            accept="video/*"
-            onChange={(e) => setVideoFile(e.target.files[0])}
-            required
-          />
+            <label>Level</label>
+            <select value={level} onChange={handleLevelChange} required>
+              <option value="">Select level</option>
+              {LEVELS.map((l) => (
+                <option key={l.id} value={l.id}>{l.label}</option>
+              ))}
+            </select>
 
-          {status === 'uploading' && (
-            <div className="progress-bar">
-              <div className="progress-fill" style={{ width: `${uploadProgress}%` }}></div>
-              <span>{uploadProgress}% uploaded</span>
+            <label>Subject</label>
+            <select
+              value={subject}
+              onChange={handleSubjectChange}
+              disabled={!level}
+              required
+            >
+              <option value="">{level ? 'Select subject' : 'Choose a level first'}</option>
+              {currentLevel && currentLevel.subjects.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+
+            {subject === 'Other' && (
+              <>
+                <label>Type the subject</label>
+                <input
+                  type="text"
+                  value={otherSubject}
+                  onChange={(e) => setOtherSubject(e.target.value)}
+                  placeholder="e.g. Moral Science"
+                  maxLength={50}
+                  required
+                />
+              </>
+            )}
+
+            <label>Lesson type</label>
+            <div className="stage-options">
+              {STAGES.map((s) => (
+                <button
+                  type="button"
+                  key={s.value}
+                  className={`stage-option ${lessonStage === s.value ? 'selected' : ''}`}
+                  onClick={() => setLessonStage(s.value)}
+                  aria-pressed={lessonStage === s.value}
+                >
+                  <strong>{s.label}</strong>
+                  <span>{s.hint}</span>
+                </button>
+              ))}
             </div>
-          )}
-          {status === 'saving' && <p className="status-text">Saving to KidLearn...</p>}
 
-          <button type="submit" disabled={status === 'uploading' || status === 'saving'}>
-            {status === 'uploading' ? 'Uploading...' : status === 'saving' ? 'Saving...' : 'Upload Video'}
-          </button>
-        </form>
+            <label>Video File</label>
+            <input
+              key={fileInputKey}
+              type="file"
+              accept="video/*"
+              onChange={(e) => setVideoFile(e.target.files[0])}
+              required
+            />
+
+            {status === 'uploading' && (
+              <div className="progress-bar">
+                <div className="progress-fill" style={{ width: `${uploadProgress}%` }}></div>
+                <span>{uploadProgress}% uploaded</span>
+              </div>
+            )}
+            {status === 'saving' && <p className="status-text">Saving to KidLearn...</p>}
+
+            <button type="submit" disabled={status === 'uploading' || status === 'saving'}>
+              {status === 'uploading' ? 'Uploading...' : status === 'saving' ? 'Saving...' : 'Upload Video'}
+            </button>
+          </form>
+        )}
       </div>
 
       {/* ── MY UPLOADS ── */}
