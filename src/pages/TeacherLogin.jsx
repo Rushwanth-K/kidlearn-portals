@@ -1,4 +1,4 @@
-// TeacherLogin.jsx — login form for teachers
+// TeacherLogin.jsx — login form for teachers and school admins
 
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -20,7 +20,13 @@ function TeacherLogin() {
       const response = await loginTeacher(email, password);
       localStorage.setItem('teacherToken', response.data.token);
       localStorage.setItem('teacherInfo', JSON.stringify(response.data.teacher));
-      navigate('/school/dashboard');
+
+      // Admins go to the admin dashboard, teachers to the upload page
+      if (response.data.teacher.role === 'admin') {
+        navigate('/school/admin');
+      } else {
+        navigate('/school/dashboard');
+      }
     } catch (err) {
       setError(err.response?.data?.error || 'Login failed. Please try again.');
     } finally {

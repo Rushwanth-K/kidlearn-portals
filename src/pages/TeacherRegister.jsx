@@ -1,7 +1,8 @@
-// TeacherRegister.jsx — teacher signs up under an already-registered school
+// TeacherRegister.jsx — teacher signs up under an already-registered school.
+// The school admin must accept the account before the teacher can log in.
 
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { registerTeacher } from '../api';
 
 function TeacherRegister() {
@@ -11,7 +12,7 @@ function TeacherRegister() {
   const [schoolId, setSchoolId] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const [done, setDone] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,13 +26,33 @@ function TeacherRegister() {
         password: password,
         school_id: schoolId
       });
-      navigate('/school/login');
+      setDone(true);
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
+
+  if (done) {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <h1>Account created</h1>
+          <p className="auth-subtitle">
+            Your school admin must approve your account before you can log in.
+            Please ask them to open the Teachers page and accept you.
+          </p>
+          <p className="auth-footer">
+            <Link to="/school/login">Go to login</Link>
+          </p>
+          <p className="auth-footer">
+            <Link to="/">← Back to home</Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page">
@@ -72,7 +93,7 @@ function TeacherRegister() {
             type="text"
             value={schoolId}
             onChange={(e) => setSchoolId(e.target.value)}
-            placeholder="e.g. SEVAI SHANTHI SCHOOL_1998"
+            placeholder="e.g. MY_SCHOOL_1998"
             required
           />
 

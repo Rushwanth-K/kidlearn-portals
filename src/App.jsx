@@ -7,6 +7,7 @@ import SchoolRegister from './pages/SchoolRegister';
 import TeacherRegister from './pages/TeacherRegister';
 import TeacherLogin from './pages/TeacherLogin';
 import TeacherDashboard from './pages/TeacherDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 import './styles.css';
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
         <Route path="/school/register-teacher" element={<TeacherRegister />} />
         <Route path="/school/login" element={<TeacherLogin />} />
         <Route path="/school/dashboard" element={<TeacherDashboard />} />
+        <Route path="/school/admin" element={<AdminDashboard />} />
       </Routes>
     </BrowserRouter>
   );
