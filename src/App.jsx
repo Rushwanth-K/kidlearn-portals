@@ -8,6 +8,7 @@ import TeacherRegister from './pages/TeacherRegister';
 import TeacherLogin from './pages/TeacherLogin';
 import TeacherDashboard from './pages/TeacherDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import Privacy from './pages/Privacy';
 import './styles.css';
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
         <Route path="/school/login" element={<TeacherLogin />} />
         <Route path="/school/dashboard" element={<TeacherDashboard />} />
         <Route path="/school/admin" element={<AdminDashboard />} />
+        <Route path="/privacy" element={<Privacy />} />
       </Routes>
     </BrowserRouter>
   );
