@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import Landing from './pages/Landing';
 import CreatorLogin from './pages/CreatorLogin';
 import CreatorRegister from './pages/CreatorRegister';
@@ -26,6 +26,9 @@ function App() {
         <Route path="/school/admin" element={<AdminDashboard />} />
         <Route path="/privacy" element={<Privacy />} />
       </Routes>
+      <footer className="site-footer">
+        <Link to="/privacy">Privacy policy</Link>
+      </footer>
     </BrowserRouter>
   );
 }

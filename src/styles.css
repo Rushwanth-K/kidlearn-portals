@@ -612,3 +612,6 @@ body {
   font-weight: 600;
 }
 .policy-back { margin-top: 28px; }
+/* ── Site footer ── */
+.site-footer { text-align: center; padding: 16px 0 28px; }
+.site-footer a { color: #3c3489; font-weight: 600; font-size: 0.9rem; }
