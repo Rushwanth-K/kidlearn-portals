@@ -1,4 +1,5 @@
-// CreatorRegister.jsx — registration form for content creators
+// CreatorRegister.jsx — registration form for content creators.
+// New creators wait for approval before they can log in and upload.
 
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -11,6 +12,7 @@ function CreatorRegister() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [waitingForApproval, setWaitingForApproval] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -19,20 +21,46 @@ function CreatorRegister() {
     setLoading(true);
 
     try {
-      await registerCreator({
+      const response = await registerCreator({
         creator_name: creatorName,
         name: name,
         email: email,
         password: password
       });
-      // Registration successful — send them to login to sign in with their new account
-      navigate('/creator/login');
+
+      if (response.data.status === 'pending') {
+        // The account must be approved before the creator can log in
+        setWaitingForApproval(true);
+      } else {
+        // Registration is open: go straight to login with the new account
+        navigate('/creator/login');
+      }
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
+
+  if (waitingForApproval) {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <h1>Account created</h1>
+          <p className="auth-subtitle">
+            Thank you for registering. Your account must be approved before you can
+            log in and upload videos. We will let you know when it is ready.
+          </p>
+          <p className="auth-footer">
+            <Link to="/creator/login">Go to login</Link>
+          </p>
+          <p className="auth-footer">
+            <Link to="/">← Back to home</Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="auth-page">
