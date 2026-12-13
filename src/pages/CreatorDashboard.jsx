@@ -18,6 +18,7 @@ function CreatorDashboard() {
   const [ageMax, setAgeMax] = useState(7);
   const [isShort, setIsShort] = useState(false);
   const [videoFile, setVideoFile] = useState(null);
+  const [fileInputKey, setFileInputKey] = useState(0);
 
   const [uploadProgress, setUploadProgress] = useState(0);
   const [status, setStatus] = useState(''); // '', 'uploading', 'saving', 'done'
@@ -45,12 +46,26 @@ function CreatorDashboard() {
     }
   }, [creator]);
 
+  // An expired or disabled login sends the creator back to the login page.
+  // Returns true when it handled the error.
+  const handleAuthFailure = (err) => {
+    const code = err.response?.status;
+    if (code === 401 || code === 403) {
+      localStorage.removeItem('creatorToken');
+      localStorage.removeItem('creatorInfo');
+      navigate('/creator/login');
+      return true;
+    }
+    return false;
+  };
+
   const loadMyVideos = async () => {
     setLoadingVideos(true);
     try {
       const response = await getCreatorUploads(creator.id);
       setMyVideos(response.data);
     } catch (err) {
+      if (handleAuthFailure(err)) return;
       console.error('Failed to load uploads', err);
     } finally {
       setLoadingVideos(false);
@@ -82,9 +97,14 @@ function CreatorDashboard() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setStatus('');
 
     if (!videoFile) {
       setError('Please select a video file');
+      return;
+    }
+    if (ageMin > ageMax) {
+      setError('Minimum age cannot be above maximum age');
       return;
     }
 
@@ -92,10 +112,12 @@ function CreatorDashboard() {
       setStatus('uploading');
       setUploadProgress(0);
       const { url, duration, publicId } = await uploadVideoToCloudinary(videoFile, (percent) => {
-  setUploadProgress(percent);
-});
+        setUploadProgress(percent);
+      });
+
       setStatus('saving');
       const token = localStorage.getItem('creatorToken');
+      // The server takes the creator from the login token
       await axios.post(`${BASE_URL}/videos/creator-upload`, {
         title,
         url,
@@ -104,8 +126,7 @@ function CreatorDashboard() {
         age_max: ageMax,
         duration,
         is_short: isShort ? 1 : 0,
-        creator_id: creator.id,
-        public_id: publicId  
+        public_id: publicId
       }, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -114,6 +135,7 @@ function CreatorDashboard() {
       setTitle('');
       setCategory('');
       setVideoFile(null);
+      setFileInputKey((k) => k + 1);
       setUploadProgress(0);
 
       // Refresh the uploads list to show the new video immediately
@@ -121,6 +143,7 @@ function CreatorDashboard() {
 
     } catch (err) {
       setStatus('');
+      if (handleAuthFailure(err)) return;
       setError(err.response?.data?.error || 'Upload failed. Please try again.');
     }
   };
@@ -195,6 +218,7 @@ function CreatorDashboard() {
 
           <label>Video File</label>
           <input
+            key={fileInputKey}
             type="file"
             accept="video/*"
             onChange={(e) => setVideoFile(e.target.files[0])}
