@@ -15,9 +15,14 @@ const creatorAuth = () => ({
   headers: { Authorization: `Bearer ${localStorage.getItem('creatorToken')}` }
 });
 
-// Schools
-export const registerSchool = (school_id) =>
-  axios.post(`${BASE_URL}/schools/register`, { school_id });
+// Sends the owner's token (used by the owner panel routes)
+const ownerAuth = () => ({
+  headers: { Authorization: `Bearer ${localStorage.getItem('ownerToken')}` }
+});
+
+// Schools — registers the school and its admin account in one step
+export const registerSchool = (data) =>
+  axios.post(`${BASE_URL}/schools/register`, data);
 
 // Teachers
 export const registerTeacher = (data) =>
@@ -70,3 +75,22 @@ export const getAdminTeachers = () =>
 
 export const setTeacherStatus = (id, status) =>
   axios.put(`${BASE_URL}/admin/teachers/${id}/status`, { status }, teacherAuth());
+
+// Owner — login and approvals (used by the owner panel in Part 2)
+export const loginOwner = (email, password) =>
+  axios.post(`${BASE_URL}/owner/login`, { email, password });
+
+export const getOwnerSummary = () =>
+  axios.get(`${BASE_URL}/owner/summary`, ownerAuth());
+
+export const getOwnerSchools = (status) =>
+  axios.get(`${BASE_URL}/owner/schools`, { ...ownerAuth(), params: status ? { status } : {} });
+
+export const setOwnerSchoolStatus = (id, status, reason) =>
+  axios.put(`${BASE_URL}/owner/schools/${id}/status`, { status, reason }, ownerAuth());
+
+export const getOwnerCreators = (status) =>
+  axios.get(`${BASE_URL}/owner/creators`, { ...ownerAuth(), params: status ? { status } : {} });
+
+export const setOwnerCreatorStatus = (id, status) =>
+  axios.put(`${BASE_URL}/owner/creators/${id}/status`, { status }, ownerAuth());
