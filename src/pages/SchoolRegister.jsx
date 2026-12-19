@@ -173,6 +173,8 @@ function SchoolRegister() {
                 placeholder="e.g. SUNRISE_2026"
                 maxLength={50}
                 autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
                 required
               />
               <div className="reg-hint">Letters, numbers, underscore. Saved in capitals.</div>
@@ -338,6 +340,7 @@ function SchoolRegister() {
                 value={form.adminEmail}
                 onChange={change('adminEmail')}
                 placeholder="you@school.com"
+                autoComplete="email"
                 maxLength={255}
                 required
               />
@@ -351,6 +354,7 @@ function SchoolRegister() {
                 value={form.adminPassword}
                 onChange={change('adminPassword')}
                 placeholder="At least 8 characters"
+                autoComplete="new-password"
                 maxLength={72}
                 required
               />

@@ -746,3 +746,210 @@ body {
   .reg-card { padding: 24px; }
   .reg-grid { grid-template-columns: 1fr; }
 }
+/* ── Registration fixes: left-aligned text and the Register button font ── */
+.reg-card,
+.reg-card .reg-title,
+.reg-card .reg-sub,
+.reg-card .reg-label,
+.reg-card .reg-section {
+  text-align: left;
+}
+.reg-card.reg-done,
+.reg-card.reg-done .reg-title,
+.reg-card.reg-done .reg-sub {
+  text-align: center;
+}
+.reg-card .reg-submit {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* ── Owner panel (own-) ── */
+.own-page {
+  min-height: 100vh;
+  background: #F6F4FF;
+  color: #26215C;
+  text-align: left;
+}
+.own-header {
+  height: 64px;
+  background: #26215C;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+}
+.own-header-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.own-signout {
+  height: 36px;
+  padding: 0 16px;
+  border: 1.5px solid #fff;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.own-body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.own-tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 2px solid #DDD9F3;
+}
+.own-tab {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  padding: 0 2px 12px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #5B5690;
+  cursor: pointer;
+}
+.own-tab.active {
+  color: #3C3489;
+  border-bottom-color: #3C3489;
+}
+.own-badge {
+  background: #C93636;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 1px 7px;
+  margin-left: 6px;
+}
+.own-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.own-chip {
+  background: #fff;
+  border: 1.5px solid #CFCBEA;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #26215C;
+  cursor: pointer;
+}
+.own-chip.active {
+  background: #3C3489;
+  border-color: #3C3489;
+  color: #fff;
+}
+.own-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(60, 52, 137, 0.08);
+}
+.own-main {
+  flex: 1;
+  min-width: 0;
+}
+.own-title-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.own-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.own-meta {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #5B5690;
+}
+.own-details {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.own-pill {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.own-pill-pending { background: #E8E5FA; color: #3C3489; }
+.own-pill-approved,
+.own-pill-active { background: #DDF3EC; color: #0F5F46; }
+.own-pill-rejected { background: #FBE3E3; color: #9B2323; }
+.own-pill-disabled { background: #ECEAF7; color: #5B5690; }
+.own-actions {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.own-actions .own-reason {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  border: 1.5px solid #CFCBEA;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #26215C;
+  background: #fff;
+}
+.own-btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.own-btn {
+  flex: 1;
+  min-width: 90px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.own-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.own-btn-approve { background: #0F7A5A; }
+.own-btn-reject { background: #C93636; }
+.own-btn-light {
+  background: #fff;
+  color: #3C3489;
+  border: 1.5px solid #3C3489;
+}
+@media (max-width: 700px) {
+  .own-header { padding: 0 16px; }
+  .own-card { flex-direction: column; }
+  .own-actions { width: 100%; }
+}

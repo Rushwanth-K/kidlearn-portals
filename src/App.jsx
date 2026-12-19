@@ -8,6 +8,8 @@ import TeacherRegister from './pages/TeacherRegister';
 import TeacherLogin from './pages/TeacherLogin';
 import TeacherDashboard from './pages/TeacherDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import OwnerLogin from './pages/OwnerLogin';
+import OwnerDashboard from './pages/OwnerDashboard';
 import Privacy from './pages/Privacy';
 import './styles.css';
 
@@ -24,6 +26,8 @@ function App() {
         <Route path="/school/login" element={<TeacherLogin />} />
         <Route path="/school/dashboard" element={<TeacherDashboard />} />
         <Route path="/school/admin" element={<AdminDashboard />} />
+        <Route path="/owner" element={<OwnerLogin />} />
+        <Route path="/owner/dashboard" element={<OwnerDashboard />} />
         <Route path="/privacy" element={<Privacy />} />
       </Routes>
       <footer className="site-footer">
