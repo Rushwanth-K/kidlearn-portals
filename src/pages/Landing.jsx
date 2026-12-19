@@ -24,8 +24,8 @@ function Landing() {
         <div className="landing-card" onClick={() => navigate('/school/register')}>
           <div className="landing-icon">🏫</div>
           <h2>School / Teacher</h2>
-          <p>Upload lessons for your school, accessible only to your students.</p>
-          <span className="landing-cta">Continue as Teacher →</span>
+          <p>Register your school, or log in as school admin or teacher. Lessons are visible only to your students.</p>
+          <span className="landing-cta">School admin or Teacher →</span>
         </div>
       </div>
     </div>

@@ -953,3 +953,10 @@ body {
   .own-card { flex-direction: column; }
   .own-actions { width: 100%; }
 }
+/* Readable links inside the red error box */
+.auth-error a,
+.auth-error a:visited {
+  color: #9B2323;
+  font-weight: 600;
+  text-decoration: underline;
+}

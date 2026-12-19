@@ -364,7 +364,10 @@ function SchoolRegister() {
         </form>
 
         <p className="reg-links">
-          Already registered? <Link to="/school/login">Log in</Link> or{' '}
+          Already registered? <Link to="/school/admin-login">School admin login</Link>
+        </p>
+        <p className="reg-links">
+          Teacher? <Link to="/school/login">Teacher login</Link> or{' '}
           <Link to="/school/register-teacher">create a teacher account</Link>
         </p>
         <p className="reg-links">

@@ -23,7 +23,8 @@ function App() {
         <Route path="/creator/dashboard" element={<CreatorDashboard />} />
         <Route path="/school/register" element={<SchoolRegister />} />
         <Route path="/school/register-teacher" element={<TeacherRegister />} />
-        <Route path="/school/login" element={<TeacherLogin />} />
+        <Route path="/school/login" element={<TeacherLogin key="teacher-login" />} />
+        <Route path="/school/admin-login" element={<TeacherLogin key="admin-login" adminOnly />} />
         <Route path="/school/dashboard" element={<TeacherDashboard />} />
         <Route path="/school/admin" element={<AdminDashboard />} />
         <Route path="/owner" element={<OwnerLogin />} />
