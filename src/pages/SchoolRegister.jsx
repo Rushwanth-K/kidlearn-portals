@@ -130,19 +130,16 @@ function SchoolRegister() {
             {done.schoolName} (School ID: <strong>{done.schoolId}</strong>) is waiting for approval.
           </p>
           <div className="reg-box">
-            <strong>You can do now</strong>
+            <strong>What happens next</strong>
             <br />
-            Log in as admin, create your classes and accept your teachers.
+            We review every school. You cannot log in until your school is approved..
           </div>
           <div className="reg-box">
             <strong>After approval</strong>
             <br />
-            Your lessons appear for parents in the KidLearn app.
+            Log in as admin to create classes, accept teachers and upload lessons. Lessons then appear for parents in the KidLearn app..
           </div>
-          <Link to="/school/login" className="reg-submit">Log in as admin</Link>
-          <p className="reg-links">
-            <Link to="/">← Back to home</Link>
-          </p>
+          <Link to="/" className="reg-submit">Back to home</Link>
         </div>
       </div>
     );
