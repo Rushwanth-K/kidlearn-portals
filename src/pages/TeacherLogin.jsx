@@ -1,10 +1,12 @@
-// TeacherLogin.jsx — login form for teachers and school admins
+// TeacherLogin.jsx — login form for teachers and school admins.
+// /school/login works for both (admins go to the admin dashboard).
+// /school/admin-login is the admin-only version: a teacher account is turned away there.
 
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { loginTeacher } from '../api';
 
-function TeacherLogin() {
+function TeacherLogin({ adminOnly = false }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -18,11 +20,19 @@ function TeacherLogin() {
 
     try {
       const response = await loginTeacher(email, password);
+      const teacher = response.data.teacher;
+
+      // The admin login is for admins only: a teacher account is not signed in here
+      if (adminOnly && teacher.role !== 'admin') {
+        setError('This is the school admin login. Teachers, please use Teacher login.');
+        return;
+      }
+
       localStorage.setItem('teacherToken', response.data.token);
-      localStorage.setItem('teacherInfo', JSON.stringify(response.data.teacher));
+      localStorage.setItem('teacherInfo', JSON.stringify(teacher));
 
       // Admins go to the admin dashboard, teachers to the upload page
-      if (response.data.teacher.role === 'admin') {
+      if (teacher.role === 'admin') {
         navigate('/school/admin');
       } else {
         navigate('/school/dashboard');
@@ -37,8 +47,12 @@ function TeacherLogin() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1>Teacher Login</h1>
-        <p className="auth-subtitle">Log in to upload lessons for your school</p>
+        <h1>{adminOnly ? 'School Admin Login' : 'Teacher Login'}</h1>
+        <p className="auth-subtitle">
+          {adminOnly
+            ? 'Log in to manage your classes and teachers'
+            : 'Log in to upload lessons for your school'}
+        </p>
 
         {error && <div className="auth-error">{error}</div>}
 
@@ -48,6 +62,7 @@ function TeacherLogin() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            autoComplete="username"
             required
           />
 
@@ -56,6 +71,7 @@ function TeacherLogin() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
             required
           />
 
@@ -64,9 +80,25 @@ function TeacherLogin() {
           </button>
         </form>
 
-        <p className="auth-footer">
-          Don't have an account? <Link to="/school/register-teacher">Register here</Link>
-        </p>
+        {adminOnly ? (
+          <>
+            <p className="auth-footer">
+              New school? <Link to="/school/register">Register your school</Link>
+            </p>
+            <p className="auth-footer">
+              Teacher? <Link to="/school/login">Teacher login</Link>
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="auth-footer">
+              School admin? <Link to="/school/admin-login">Admin login</Link>
+            </p>
+            <p className="auth-footer">
+              Don't have an account? <Link to="/school/register-teacher">Register here</Link>
+            </p>
+          </>
+        )}
         <p className="auth-footer">
           <Link to="/">← Back to home</Link>
         </p>
