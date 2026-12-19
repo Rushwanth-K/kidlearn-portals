@@ -1,6 +1,6 @@
-// TeacherLogin.jsx — login form for teachers and school admins.
-// /school/login works for both (admins go to the admin dashboard).
-// /school/admin-login is the admin-only version: a teacher account is turned away there.
+// TeacherLogin.jsx — login form for teachers and school admins, on two separate pages.
+// /school/login is the TEACHER login: an admin account is turned away and sent to the admin login.
+// /school/admin-login is the ADMIN login: a teacher account is turned away.
 
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -10,12 +10,14 @@ function TeacherLogin({ adminOnly = false }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [adminHint, setAdminHint] = useState(false);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setAdminHint(false);
     setLoading(true);
 
     try {
@@ -25,6 +27,15 @@ function TeacherLogin({ adminOnly = false }) {
       // The admin login is for admins only: a teacher account is not signed in here
       if (adminOnly && teacher.role !== 'admin') {
         setError('This is the school admin login. Teachers, please use Teacher login.');
+        setPassword('');
+        return;
+      }
+
+      // The teacher login is for teachers only: an admin account is not signed in here
+      if (!adminOnly && teacher.role === 'admin') {
+        setError('This is the teacher login. School admins must log in from the admin login page.');
+        setAdminHint(true);
+        setPassword('');
         return;
       }
 
@@ -54,7 +65,17 @@ function TeacherLogin({ adminOnly = false }) {
             : 'Log in to upload lessons for your school'}
         </p>
 
-        {error && <div className="auth-error">{error}</div>}
+        {error && (
+          <div className="auth-error">
+            {error}
+            {adminHint && (
+              <>
+                {' '}
+                <Link to="/school/admin-login">Open admin login</Link>
+              </>
+            )}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <label>Email</label>
