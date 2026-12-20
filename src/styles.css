@@ -960,3 +960,118 @@ body {
   font-weight: 600;
   text-decoration: underline;
 }
+/* ── School activities (act-) ── */
+.act-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.act-badge.pending { background: #E8E5FA; color: #3C3489; }
+.act-badge.approved { background: #DDF3EC; color: #0F5F46; }
+.act-badge.rejected { background: #FBE3E3; color: #9B2323; }
+.act-hint {
+  font-size: 13px;
+  color: #5B5690;
+  margin: 0 0 14px;
+}
+.act-reason {
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.act-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.act-chip {
+  background: #fff;
+  border: 1.5px solid #CFCBEA;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #26215C;
+  cursor: pointer;
+}
+.act-chip.active {
+  background: #3C3489;
+  border-color: #3C3489;
+  color: #fff;
+}
+.act-card {
+  display: flex;
+  gap: 24px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 12px rgba(60, 52, 137, 0.08);
+  text-align: left;
+}
+.act-video {
+  width: 300px;
+  flex-shrink: 0;
+}
+.act-video video {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  border-radius: 10px;
+  background: #26215C;
+}
+.act-body {
+  flex: 1;
+  min-width: 0;
+}
+.act-title-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.act-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #26215C;
+}
+.act-meta {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #5B5690;
+}
+.act-consent {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0F5F46;
+}
+.act-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 14px;
+}
+.act-actions .act-reason-input {
+  flex: 1;
+  min-width: 160px;
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  border: 1.5px solid #CFCBEA;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #26215C;
+  background: #fff;
+}
+@media (max-width: 700px) {
+  .act-card { flex-direction: column; }
+  .act-video { width: 100%; }
+}

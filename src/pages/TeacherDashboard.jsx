@@ -263,6 +263,11 @@ function TeacherDashboard() {
         </div>
       </div>
 
+      <div className="admin-tabs">
+        <button className="admin-tab active">Lessons</button>
+        <button className="admin-tab" onClick={() => navigate('/school/activities')}>Activities</button>
+      </div>
+
       <div className="upload-card">
         {error && <div className="auth-error">{error}</div>}
         {status === 'done' && <div className="auth-success">Video uploaded successfully!</div>}

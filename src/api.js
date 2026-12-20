@@ -94,3 +94,19 @@ export const getOwnerCreators = (status) =>
 
 export const setOwnerCreatorStatus = (id, status) =>
   axios.put(`${BASE_URL}/owner/creators/${id}/status`, { status }, ownerAuth());
+
+// School activities (events) — teacher and admin token
+export const postEvent = (data) =>
+  axios.post(`${BASE_URL}/events`, data, teacherAuth());
+
+export const getMyEvents = () =>
+  axios.get(`${BASE_URL}/events/mine`, teacherAuth());
+
+export const deleteEvent = (id) =>
+  axios.delete(`${BASE_URL}/events/${id}`, teacherAuth());
+
+export const getAdminEvents = (status) =>
+  axios.get(`${BASE_URL}/events/admin`, { ...teacherAuth(), params: status ? { status } : {} });
+
+export const setAdminEventStatus = (id, status, reason) =>
+  axios.put(`${BASE_URL}/events/admin/${id}/status`, { status, reason }, teacherAuth());

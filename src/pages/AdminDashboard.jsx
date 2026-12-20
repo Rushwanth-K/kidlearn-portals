@@ -255,6 +255,9 @@ function AdminDashboard() {
         >
           Teachers{pendingCount > 0 && <span className="admin-badge">{pendingCount}</span>}
         </button>
+        <button className="admin-tab" onClick={() => navigate('/school/admin/activities')}>
+          Activities
+        </button>
       </div>
 
       {error && <div className="auth-error">{error}</div>}

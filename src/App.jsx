@@ -8,6 +8,8 @@ import TeacherRegister from './pages/TeacherRegister';
 import TeacherLogin from './pages/TeacherLogin';
 import TeacherDashboard from './pages/TeacherDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import TeacherActivities from './pages/TeacherActivities';
+import AdminActivities from './pages/AdminActivities';
 import OwnerLogin from './pages/OwnerLogin';
 import OwnerDashboard from './pages/OwnerDashboard';
 import Privacy from './pages/Privacy';
@@ -27,6 +29,8 @@ function App() {
         <Route path="/school/admin-login" element={<TeacherLogin key="admin-login" adminOnly />} />
         <Route path="/school/dashboard" element={<TeacherDashboard />} />
         <Route path="/school/admin" element={<AdminDashboard />} />
+        <Route path="/school/activities" element={<TeacherActivities />} />
+        <Route path="/school/admin/activities" element={<AdminActivities />} />
         <Route path="/owner" element={<OwnerLogin />} />
         <Route path="/owner/dashboard" element={<OwnerDashboard />} />
         <Route path="/privacy" element={<Privacy />} />
