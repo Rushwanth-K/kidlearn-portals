@@ -165,7 +165,7 @@ function AdminActivities() {
       {notice && <div className="auth-success">{notice}</div>}
 
       {loading ? (
-        <p className="status-text">Loading activities...</p>
+        <p className="status-text"><span className="spinner" />Loading activities...</p>
       ) : shown.length === 0 ? (
         <p className="status-text">
           {filter === 'pending' ? 'Nothing is waiting for approval.' : `No ${STATUS_TEXT[filter].toLowerCase()} activities.`}

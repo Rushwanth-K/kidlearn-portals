@@ -231,7 +231,6 @@ function TeacherActivities() {
         </p>
 
         {error && <div className="auth-error">{error}</div>}
-        {notice && <div className="auth-success">{notice}</div>}
 
         <form onSubmit={handleSubmit}>
           <label htmlFor="ev-title">Title</label>
@@ -298,7 +297,9 @@ function TeacherActivities() {
               <span>{uploadProgress}% uploaded</span>
             </div>
           )}
-          {status === 'saving' && <p className="status-text">Saving to KidLearn...</p>}
+          {status === 'saving' && <p className="status-text"><span className="spinner" />Saving to KidLearn...</p>}
+
+          {notice && <div className="auth-success" role="status">{notice}</div>}
 
           <button type="submit" disabled={status === 'uploading' || status === 'saving'}>
             {status === 'uploading' ? 'Uploading...' : status === 'saving' ? 'Saving...' : 'Post activity'}
