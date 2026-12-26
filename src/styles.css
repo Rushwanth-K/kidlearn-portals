@@ -1238,3 +1238,20 @@ body #root { width: 100%; max-width: none; margin: 0; border: 0; }
 .reg-card .reg-submit { transition: background 0.2s, transform 0.2s; }
 .reg-card .reg-submit:hover:not(:disabled) { transform: translateY(-2px); }
 .reg-submit .spinner { border-color: rgba(255, 255, 255, 0.4); border-top-color: #fff; }
+/* ── Redesign step 7: owner panel ── */
+.own-header {
+  height: auto; min-height: 72px; gap: 12px;
+  background: linear-gradient(90deg, #26215C, #3C3489);
+}
+.own-signout { min-height: 44px; transition: background 0.2s, color 0.2s; }
+.own-signout:hover { background: #fff; color: #26215C; }
+.own-tab { transition: color 0.2s, border-color 0.2s; }
+.own-tab:hover { color: #3C3489; }
+.own-chip { transition: transform 0.2s, background 0.2s; }
+.own-chip:hover { transform: translateY(-2px); }
+.own-card { transition: box-shadow 0.2s, transform 0.2s; }
+.own-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(60, 52, 137, 0.16);
+}
+.own-actions .own-reason:focus { outline: 3px solid #3C3489; outline-offset: 1px; }
