@@ -1182,3 +1182,30 @@ body #root { width: 100%; max-width: none; margin: 0; border: 0; }
   border-top-color: #3C3489; border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+/* ── Redesign step 4: upload dashboards ── */
+.dashboard-page:has(.upload-card) { max-width: 760px; width: 100%; }
+.dashboard-page:has(.upload-card) .dashboard-header {
+  background: #3C3489; border-radius: 20px; padding: 22px 24px;
+  align-items: center; gap: 12px; flex-wrap: wrap; text-align: left;
+  animation: fade-up 0.5s ease backwards;
+}
+.dashboard-page:has(.upload-card) .dashboard-header h1 { color: #fff; margin: 0; }
+.dashboard-page:has(.upload-card) .dashboard-header p { color: #D9D6F5; }
+.dashboard-page:has(.upload-card) .dashboard-header .logout-btn {
+  min-height: 44px; background: transparent; color: #fff; border-color: #fff;
+}
+.upload-card { text-align: left; }
+.upload-card input[type="text"], .upload-card input[type="number"] {
+  background: #fff; color: #26215C;
+}
+.upload-card input[type="file"] {
+  padding: 22px; border: 2px dashed #A9A2DE; background: #F6F4FF; cursor: pointer;
+}
+.upload-card button[type="submit"] { background: #C93636; }
+.upload-card .stage-option { transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+.progress-fill { background: linear-gradient(90deg, #A9A2DE, #7F77DD); }
+.video-list-item {
+  text-align: left; gap: 12px;
+  animation: fade-up 0.4s ease backwards; transition: transform 0.2s;
+}
+.video-list-item:hover { transform: translateY(-2px); }

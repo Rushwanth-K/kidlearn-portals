@@ -270,7 +270,6 @@ function TeacherDashboard() {
 
       <div className="upload-card">
         {error && <div className="auth-error">{error}</div>}
-        {status === 'done' && <div className="auth-success">Video uploaded successfully!</div>}
 
         {!loadingClasses && classes.length === 0 ? (
           <div>
@@ -374,7 +373,7 @@ function TeacherDashboard() {
                 <span>{uploadProgress}% uploaded</span>
               </div>
             )}
-            {status === 'saving' && <p className="status-text">Saving to KidLearn...</p>}
+            {status === 'saving' && <p className="status-text"><span className="spinner" />Saving to KidLearn...</p>}
 
             <button type="submit" disabled={status === 'uploading' || status === 'saving'}>
               {status === 'uploading' ? 'Uploading...' : status === 'saving' ? 'Saving...' : 'Upload Video'}
