@@ -56,7 +56,15 @@ function TeacherLogin({ adminOnly = false }) {
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page split">
+      <aside className="split-panel">
+        <h2>Your school on KidLearn</h2>
+        <p>
+          {adminOnly
+            ? 'Add classes, approve teachers and share school activities with parents.'
+            : 'Upload lessons and share school activities with your students.'}
+        </p>
+      </aside>
       <div className="auth-card">
         <h1>{adminOnly ? 'School Admin Login' : 'Teacher Login'}</h1>
         <p className="auth-subtitle">

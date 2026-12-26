@@ -1075,3 +1075,73 @@ body {
   .act-card { flex-direction: column; }
   .act-video { width: 100%; }
 }
+/* ── Redesign step 1: animations, home and login ── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.auth-card, .reg-card, .upload-card, .admin-card, .own-card, .act-card,
+.landing-header, .landing-card {
+  animation: fade-up 0.5s ease backwards;
+}
+.landing-card:nth-child(2) { animation-delay: 0.12s; }
+
+body { background: #F6F4FF; }
+.landing { justify-content: flex-start; padding: 0 20px 24px; }
+.landing-header {
+  align-self: stretch;
+  margin: 0 -20px;
+  padding: 64px 24px 120px;
+  background: #3C3489;
+  border-radius: 0 0 40px 40px;
+}
+.landing-header h1 { color: #fff; font-size: 44px; }
+.landing-header p { color: #E8E5FA; font-size: 18px; }
+.landing-cards { margin-top: -64px; }
+.landing-card { border-radius: 18px; }
+
+.auth-card { border-radius: 18px; box-shadow: 0 8px 30px rgba(60, 52, 137, 0.12); }
+.auth-card input, .upload-card input { transition: border-color 0.2s, box-shadow 0.2s; }
+.auth-card input:focus, .upload-card input:focus {
+  box-shadow: 0 0 0 3px rgba(60, 52, 137, 0.2);
+}
+
+.auth-card button, .upload-card button, .admin-btn, .own-btn, .reg-submit {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.auth-card button:hover:not(:disabled), .upload-card button:hover:not(:disabled),
+.admin-btn:hover:not(:disabled), .own-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(60, 52, 137, 0.22);
+}
+.auth-error, .auth-success { animation: fade-up 0.3s ease backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* ── Redesign step 2: home icons and split login ── */
+.landing-card { display: block; text-decoration: none; color: inherit; }
+.landing-tile {
+  width: 60px; height: 60px; border-radius: 16px; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.landing-tile.blue { background: #185FA5; }
+.landing-tile.red { background: #C93636; }
+
+.auth-page.split { padding: 0; align-items: stretch; flex-wrap: wrap; }
+.split-panel {
+  flex: 1 1 360px; background: #26215C; color: #fff; padding: 48px;
+  display: flex; flex-direction: column; justify-content: center; gap: 16px;
+  animation: fade-up 0.5s ease backwards;
+}
+.split-panel h2 { font-size: 34px; }
+.split-panel p { color: #D9D6F5; line-height: 1.7; }
+.auth-page.split .auth-card { flex: 0 1 420px; margin: auto; }
+/* ── Redesign fixes: full width, light inputs, header spacing ── */
+:root { color-scheme: light; }
+body { margin: 0; }
+body #root { width: 100%; max-width: none; margin: 0; border: 0; }
+.landing-header h1 { margin: 0 0 14px; line-height: 1.2; }
+.auth-card input { background: #fff; color: #26215C; }
+.auth-page.split { flex: 1; }
+.split-panel h2 { color: #fff; margin: 0; }
