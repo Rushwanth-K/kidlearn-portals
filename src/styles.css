@@ -1226,3 +1226,15 @@ body #root { width: 100%; max-width: none; margin: 0; border: 0; }
 .landing-tile.green { background: #0F7A5A; }
 .landing-tile.number { color: #fff; font-size: 24px; font-weight: 700; }
 .landing-cards.three .landing-card:nth-child(3) { animation-delay: 0.24s; }
+/* ── Redesign step 6: school registration ── */
+.reg-page { background: linear-gradient(#3C3489 0 240px, #F6F4FF 240px); }
+.reg-card { border-radius: 20px; box-shadow: 0 10px 34px rgba(38, 33, 92, 0.18); }
+.reg-section {
+  margin-top: 22px; padding: 10px 14px; background: #F6F4FF;
+  border-left: 4px solid #3C3489; border-radius: 8px;
+}
+.reg-card .reg-input { transition: border-color 0.2s, box-shadow 0.2s; }
+.reg-card .reg-input:focus { box-shadow: 0 0 0 3px rgba(60, 52, 137, 0.18); }
+.reg-card .reg-submit { transition: background 0.2s, transform 0.2s; }
+.reg-card .reg-submit:hover:not(:disabled) { transform: translateY(-2px); }
+.reg-submit .spinner { border-color: rgba(255, 255, 255, 0.4); border-top-color: #fff; }

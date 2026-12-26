@@ -359,7 +359,7 @@ function SchoolRegister() {
           </div>
 
           <button type="submit" className="reg-submit" disabled={loading}>
-            {loading ? 'Registering...' : 'Register school'}
+            {loading ? <><span className="spinner" />Registering...</> : 'Register school'}
           </button>
         </form>
 
