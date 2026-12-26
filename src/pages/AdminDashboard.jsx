@@ -264,7 +264,7 @@ function AdminDashboard() {
       {notice && <div className="auth-success">{notice}</div>}
 
       {loading ? (
-        <p className="status-text">Loading your school...</p>
+        <p className="status-text"><span className="spinner" />Loading your school...</p>
       ) : tab === 'classes' ? (
         <>
           <div className="admin-card">
