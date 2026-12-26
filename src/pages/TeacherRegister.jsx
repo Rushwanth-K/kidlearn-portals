@@ -55,7 +55,11 @@ function TeacherRegister() {
   }
 
   return (
-    <div className="auth-page">
+    <div className="auth-page split">
+      <aside className="split-panel">
+        <h2>Teach with KidLearn</h2>
+        <p>Create your account, wait for your school admin to accept you, then share lessons with your classes.</p>
+      </aside>
       <div className="auth-card">
         <h1>Teacher Registration</h1>
         <p className="auth-subtitle">Your school must already be registered</p>
