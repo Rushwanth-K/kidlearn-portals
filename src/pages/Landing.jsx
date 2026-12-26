@@ -21,7 +21,7 @@ function Landing() {
       </div>
 
       <div className="landing-cards">
-        <Link to="/school/register" className="landing-card">
+        <Link to="/school" className="landing-card">
           <div className="landing-tile blue">
             <Icon path="M4 21h16M6 21V10l6-5 6 5v11M10 21v-5h4v5" />
           </div>

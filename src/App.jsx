@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import Landing from './pages/Landing';
+import SchoolChoice from './pages/SchoolChoice';
 import CreatorLogin from './pages/CreatorLogin';
 import CreatorRegister from './pages/CreatorRegister';
 import CreatorDashboard from './pages/CreatorDashboard';
@@ -20,6 +21,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/school" element={<SchoolChoice />} />
         <Route path="/creator/login" element={<CreatorLogin />} />
         <Route path="/creator/register" element={<CreatorRegister />} />
         <Route path="/creator/dashboard" element={<CreatorDashboard />} />
