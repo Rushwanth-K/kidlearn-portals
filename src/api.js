@@ -3,6 +3,36 @@
 
 import axios from 'axios';
 
+// If the server rejects a logged-in request (401), clear that login and reload.
+// The page then finds no token and goes to its login screen.
+const SESSIONS = [
+  ['teacherToken', 'teacherInfo'],
+  ['creatorToken', 'creatorInfo'],
+  ['ownerToken', null]
+];
+
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const sent = error.config?.headers?.Authorization;
+    if (error.response?.status === 401 && sent) {
+      for (const [tokenKey, infoKey] of SESSIONS) {
+        const token = localStorage.getItem(tokenKey);
+        if (token && sent === `Bearer ${token}`) {
+          const isAdmin = tokenKey === 'teacherToken' &&
+            localStorage.getItem('teacherInfo')?.includes('"role":"admin"');
+          localStorage.removeItem(tokenKey);
+          if (infoKey) localStorage.removeItem(infoKey);
+          window.alert('Your session has expired. Please log in again.');
+          if (isAdmin) window.location.replace('/school/admin-login');
+          else window.location.reload();
+        }
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 const BASE_URL = 'https://kidlearn-backend-syxy.onrender.com/api';
 
 // Sends the logged-in teacher's token (used by the admin, class and lesson upload routes)
