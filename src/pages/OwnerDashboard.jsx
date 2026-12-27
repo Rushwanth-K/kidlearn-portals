@@ -4,29 +4,17 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  getOwnerSummary,
   getOwnerSchools,
   setOwnerSchoolStatus,
   getOwnerCreators,
   setOwnerCreatorStatus
 } from '../api';
 
-const SCHOOL_FILTERS = [
-  ['pending', 'Pending'],
-  ['approved', 'Approved'],
-  ['rejected', 'Rejected']
-];
-const CREATOR_FILTERS = [
-  ['pending', 'Pending'],
-  ['active', 'Active'],
-  ['disabled', 'Disabled']
-];
+const SCHOOL_FILTERS = [['pending', 'Pending'], ['approved', 'Approved'], ['rejected', 'Rejected']];
+const CREATOR_FILTERS = [['pending', 'Pending'], ['active', 'Active'], ['disabled', 'Disabled']];
 const PILL_TEXT = {
-  pending: 'Pending',
-  approved: 'Approved',
-  rejected: 'Rejected',
-  active: 'Active',
-  disabled: 'Disabled'
+  pending: 'Pending', approved: 'Approved', rejected: 'Rejected',
+  active: 'Active', disabled: 'Disabled'
 };
 const NOT_PROVIDED = 'Not provided';
 
@@ -48,16 +36,22 @@ function standardsText(s) {
   return s.standard_from === s.standard_to ? s.standard_from : `${s.standard_from} to ${s.standard_to}`;
 }
 
+// True when any of the values contains the search text
+function matches(text, values) {
+  const q = text.trim().toLowerCase();
+  return !q || values.some((v) => String(v || '').toLowerCase().includes(q));
+}
+
 function OwnerDashboard() {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState('schools');
   const [schoolFilter, setSchoolFilter] = useState('pending');
   const [creatorFilter, setCreatorFilter] = useState('pending');
+  const [search, setSearch] = useState('');
 
   const [schools, setSchools] = useState([]);
   const [creators, setCreators] = useState([]);
-  const [summary, setSummary] = useState({ pending_schools: 0, pending_creators: 0 });
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -74,10 +68,9 @@ function OwnerDashboard() {
     setReady(true);
   }, [navigate]);
 
-  // Load the list again whenever the tab or the filter changes
   useEffect(() => {
-    if (ready) loadList();
-  }, [ready, tab, schoolFilter, creatorFilter]);
+    if (ready) loadAll();
+  }, [ready]);
 
   // An expired owner login (401) sends the owner back to the login page
   const handleApiError = (err, fallback) => {
@@ -89,16 +82,12 @@ function OwnerDashboard() {
     setError(err.response?.data?.error || fallback);
   };
 
-  const loadList = async () => {
-    setLoading(true);
+  // Loads every school and creator, so the counts and search work at once
+  const loadAll = async () => {
     try {
-      const [list, sum] = await Promise.all([
-        tab === 'schools' ? getOwnerSchools(schoolFilter) : getOwnerCreators(creatorFilter),
-        getOwnerSummary()
-      ]);
-      if (tab === 'schools') setSchools(list.data);
-      else setCreators(list.data);
-      setSummary(sum.data);
+      const [s, c] = await Promise.all([getOwnerSchools(''), getOwnerCreators('')]);
+      setSchools(s.data);
+      setCreators(c.data);
     } catch (err) {
       handleApiError(err, 'Could not load the list');
     } finally {
@@ -111,23 +100,22 @@ function OwnerDashboard() {
     navigate('/owner');
   };
 
-  // Approve, reject or move a school back to pending
   const changeSchool = async (s, status) => {
     setError('');
     setNotice('');
     const label = s.school_name || s.school_id;
 
-    if (status === 'rejected') {
-      const sure = window.confirm(`Reject ${label}? Its admin and teachers are blocked at once.`);
-      if (!sure) return;
-    }
+    if (status === 'rejected' &&
+        !window.confirm(`Reject ${label}? Its admin and teachers are blocked at once.`)) return;
+    if (status === 'pending' &&
+        !window.confirm(`Move ${label} to pending? Its admin and teachers are blocked until you approve it again.`)) return;
 
     setBusyId(`s${s.id}`);
     try {
       await setOwnerSchoolStatus(s.id, status, status === 'rejected' ? reasons[s.id] || '' : '');
       const word = status === 'approved' ? 'approved' : status === 'rejected' ? 'rejected' : 'moved back to pending';
+      await loadAll();
       setNotice(`${label}: ${word}`);
-      await loadList();
     } catch (err) {
       handleApiError(err, 'Could not change this school');
     } finally {
@@ -135,21 +123,18 @@ function OwnerDashboard() {
     }
   };
 
-  // Activate or disable a content creator
   const changeCreator = async (c, status) => {
     setError('');
     setNotice('');
 
-    if (status === 'disabled') {
-      const sure = window.confirm(`Disable ${c.creator_name}? They can no longer log in or upload.`);
-      if (!sure) return;
-    }
+    if (status === 'disabled' &&
+        !window.confirm(`Disable ${c.creator_name}? They can no longer log in or upload.`)) return;
 
     setBusyId(`c${c.id}`);
     try {
       await setOwnerCreatorStatus(c.id, status);
+      await loadAll();
       setNotice(`${c.creator_name}: ${status === 'active' ? 'activated' : 'disabled'}`);
-      await loadList();
     } catch (err) {
       handleApiError(err, 'Could not change this creator');
     } finally {
@@ -158,11 +143,31 @@ function OwnerDashboard() {
   };
 
   if (!ready) return null;
-  
-  const list = tab === 'schools' ? schools : creators;
-  const filters = tab === 'schools' ? SCHOOL_FILTERS : CREATOR_FILTERS;
-  const activeFilter = tab === 'schools' ? schoolFilter : creatorFilter;
-  const setFilter = tab === 'schools' ? setSchoolFilter : setCreatorFilter;
+
+  const isSchools = tab === 'schools';
+  const all = isSchools ? schools : creators;
+  const filters = isSchools ? SCHOOL_FILTERS : CREATOR_FILTERS;
+  const activeFilter = isSchools ? schoolFilter : creatorFilter;
+  const setFilter = isSchools ? setSchoolFilter : setCreatorFilter;
+  const countOf = (status) => all.filter((x) => x.status === status).length;
+  const pendingSchools = schools.filter((s) => s.status === 'pending').length;
+  const pendingCreators = creators.filter((c) => c.status === 'pending').length;
+
+  // While searching, look through every status
+  const list = all.filter((x) =>
+    search.trim()
+      ? matches(search, isSchools
+          ? [x.school_name, x.school_id, x.city]
+          : [x.creator_name, x.name, x.email])
+      : x.status === activeFilter
+  );
+
+  const openTab = (name) => {
+    setTab(name);
+    setSearch('');
+    setError('');
+    setNotice('');
+  };
 
   return (
     <div className="own-page">
@@ -173,43 +178,49 @@ function OwnerDashboard() {
 
       <div className="own-body">
         <div className="own-tabs">
-          <button
-            className={`own-tab ${tab === 'schools' ? 'active' : ''}`}
-            onClick={() => setTab('schools')}
-          >
+          <button className={`own-tab ${isSchools ? 'active' : ''}`} onClick={() => openTab('schools')}>
             Schools
-            {summary.pending_schools > 0 && <span className="own-badge">{summary.pending_schools}</span>}
+            {pendingSchools > 0 && <span className="own-badge">{pendingSchools}</span>}
           </button>
-          <button
-            className={`own-tab ${tab === 'creators' ? 'active' : ''}`}
-            onClick={() => setTab('creators')}
-          >
+          <button className={`own-tab ${!isSchools ? 'active' : ''}`} onClick={() => openTab('creators')}>
             Creators
-            {summary.pending_creators > 0 && <span className="own-badge">{summary.pending_creators}</span>}
+            {pendingCreators > 0 && <span className="own-badge">{pendingCreators}</span>}
           </button>
         </div>
 
-        <div className="own-filters">
+        <div className="own-stats">
           {filters.map(([value, label]) => (
             <button
               key={value}
-              className={`own-chip ${activeFilter === value ? 'active' : ''}`}
-              onClick={() => setFilter(value)}
-              aria-pressed={activeFilter === value}
+              className={`own-stat ${value} ${!search && activeFilter === value ? 'active' : ''}`}
+              onClick={() => { setFilter(value); setSearch(''); }}
+              aria-pressed={!search && activeFilter === value}
             >
-              {label}
+              <strong>{loading ? '–' : countOf(value)}</strong>
+              <span>{label}</span>
             </button>
           ))}
         </div>
 
-        {error && <div className="auth-error">{error}</div>}
-        {notice && <div className="auth-success">{notice}</div>}
+        <input
+          className="own-search"
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={isSchools ? 'Search by school name, ID or city' : 'Search by creator name or email'}
+          aria-label="Search"
+        />
+
+        {error && <div className="auth-error" role="alert">{error}</div>}
+        {notice && <div className="auth-success" role="status">{notice}</div>}
 
         {loading ? (
-          <p className="status-text">Loading...</p>
+          <p className="status-text"><span className="spinner" />Loading...</p>
         ) : list.length === 0 ? (
-          <p className="status-text">No {activeFilter} {tab} right now.</p>
-        ) : tab === 'schools' ? (
+          <p className="status-text">
+            {search.trim() ? 'Nothing matches your search.' : `No ${activeFilter} ${tab} right now.`}
+          </p>
+        ) : isSchools ? (
           list.map((s) => {
             const label = s.school_name || s.school_id;
             const busy = busyId === `s${s.id}`;
@@ -233,6 +244,10 @@ function OwnerDashboard() {
                     <strong>Admin</strong> {s.admin_name ? `${s.admin_name}, ${s.admin_email}` : NOT_PROVIDED} ·{' '}
                     <strong>Phone</strong> {s.contact_phone || NOT_PROVIDED}
                   </p>
+                  <div className="own-contact">
+                    {s.contact_phone && <a href={`tel:${s.contact_phone}`}>Call school</a>}
+                    {s.admin_email && <a href={`mailto:${s.admin_email}`}>Email admin</a>}
+                  </div>
                   {s.status === 'rejected' && s.reject_reason && (
                     <p className="own-details"><strong>Reason</strong> {s.reject_reason}</p>
                   )}
@@ -266,6 +281,7 @@ function OwnerDashboard() {
                       </button>
                     )}
                   </div>
+                  {busy && <p className="status-text"><span className="spinner" />Saving...</p>}
                 </div>
               </div>
             );
@@ -284,6 +300,9 @@ function OwnerDashboard() {
                   <p className="own-details">
                     {c.video_count} video{c.video_count === 1 ? '' : 's'} uploaded
                   </p>
+                  <div className="own-contact">
+                    <a href={`mailto:${c.email}`}>Email creator</a>
+                  </div>
                 </div>
                 <div className="own-actions">
                   <div className="own-btn-row">
@@ -298,6 +317,7 @@ function OwnerDashboard() {
                       </button>
                     )}
                   </div>
+                  {busy && <p className="status-text"><span className="spinner" />Saving...</p>}
                 </div>
               </div>
             );
