@@ -11,7 +11,7 @@ const SECTIONS = [
   {
     title: 'Who we are',
     paragraphs: [
-      `KidLearn is an educational video app and set of web portals for children aged 1 to 7, their parents, schools and content creators. KidLearn is run by ${PROVIDER}, Chennai, India. Contact: ${EMAIL}.`,
+      `KidLearn is an educational video app and set of web portals for young children and school students from LKG to Std 12, their parents, schools and content creators. KidLearn is run by ${PROVIDER}, Chennai, India. Contact: ${EMAIL}.`,
     ],
   },
   {
